@@ -1,12 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>OSM Map Viewer</title>
+  <title>OSM Marker</title>
   <meta charset="utf-8" />
+
+  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw/dist/leaflet.draw.css" />
+
+  <!-- Custom CSS -->
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw/dist/leaflet.draw.js"></script>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -16,32 +25,26 @@
     <div class="sidebar">
       <div class="info-row">
         <label for="infoBox">Мэдээлэл:</label>
-        <textarea id="infoBox" rows="6" placeholder="Header + Left side + Map layout..."></textarea>
+        <textarea id="infoBox" rows="6">8. Баруун дээд булангийн Layers хэсгээс "Зурах хэсэг"-ийг сонгох.
+9. Зүүн талын toolbox-оос дүрс сонгож зурах.</textarea>
       </div>
     </div>
 
     <div id="map"></div>
   </div>
+</body>
 
+  <!-- Flask → JavaScript өгөгдөл дамжуулах -->
   <script>
-    var center = {{ center|tojson }};
-    
-    //zoom=2 → дэлхийн хэмжээний зураг
-    //zoom=12 → хотын хэмжээ
-    //zoom=16 → гудамж, барилга тод харагдана
-    //zoom=0-22
-    var map = L.map('map').setView(center, 16); // center-г төв болгож
-    //var map = L.map('map').setView([47.92, 106.92], 12); // УБ-г төв болгож
+    window.roadsData = {{ roads|tojson }};
+    window.buildingsData = {{ buildings|tojson }};
+    window.bounds = {{ bounds|tojson }};
+  </script>
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
-    }).addTo(map);
-
-    var coords = {{ coords|tojson|safe }};
-    coords.forEach(function(c) {
-      L.circleMarker([c[0], c[1]], {radius:2, color:'red'}).addTo(map);
-    });
-
+  <!-- Custom JS -->
+  <script src="{{ url_for('static', filename='map.js') }}"></script>
+  <script>
+    showLayoutMap();   // layout map load function
   </script>
 </body>
 </html>
